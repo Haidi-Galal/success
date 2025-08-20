@@ -1,0 +1,92 @@
+
+
+
+
+
+
+
+
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automatic Redirect</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #paymentForm {
+            background: #ffffff;
+            padding: 20px 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        #paymentForm label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        #paymentForm input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        #paymentForm button {
+            background-color: #4caf50;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        #paymentForm button:hover {
+            background-color: #0056b3;
+        }
+
+        #paymentForm button:active {
+            background-color: #003d7a;
+        }
+    </style>
+</head>
+<body>
+    <form id="paymentForm">
+        <label for="id">Enter Your ID:</label>
+        <input type="text" id="id" name="id" placeholder="e.g., 12345" required>
+        <button type="submit">Submit</button>
+    </form>
+
+    <script>
+        document.getElementById('paymentForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent the default form submission behavior
+
+            const userId = document.getElementById('id').value.trim(); // Get the ID value
+            if (userId) {
+                // Redirect to the second page with user_id as a query parameter
+                window.location.href = `home.html?user_id=${encodeURIComponent(userId)}`;
+            } else {
+                alert('Please enter your ID.');
+            }
+        });
+    </script>
+</body>
+</html>

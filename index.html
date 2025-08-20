@@ -1,0 +1,236 @@
+
+
+<!-- <FORM METHOD="post" ACTION="https://sbcheckout.payfort.com/FortAPI/paymentPage" id=form1 name=form1>
+      <INPUT type="hidden" NAME="service_command" value="TOKENIZATION">
+      <INPUT type="hidden" NAME="language" value="en">
+      <INPUT type="hidden" NAME="merchant_identifier" value="ZFKHMfeq">
+      <INPUT type="hidden" NAME="access_code" value="Yn1xMAd5xs8DCHW6izdG">
+      <INPUT type="hidden" NAME="signature" value="4C0B7174E27A7825D72384D71492239DA5C18537919571B259A337877890E7E9">
+      <INPUT type="hidden" NAME="return_url" value="https://localhost:7008/api/Token">
+      <INPUT type="hidden" NAME="merchant_reference" value="XYZ9239-yu8984">
+      <INPUT type="hidden" NAME="card_number"value="4005550000000001">
+      <INPUT type="hidden" NAME="expiry_date" value="2505">
+      
+      <INPUT type="hidden" NAME="card_security_code" value="123">
+      
+     <INPUT type="hidden" NAME="card_holder_name" value=""> -->
+    <!--   <INPUT type="submit" value="submit" id="submit2" name="form1">
+   
+   
+   
+   
+   
+    </form>  -->
+
+  
+
+
+    
+
+
+
+
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Payfort Payment</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background-color: #f4f4f9;
+                margin: 0;
+                padding: 0;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+            }
+    
+            form {
+                background: #ffffff;
+                padding: 20px 30px;
+                border-radius: 8px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                max-width: 400px;
+                width: 100%;
+            }
+    
+            form h2 {
+                text-align: center;
+                margin-bottom: 20px;
+                color: #333;
+            }
+    
+            label {
+                display: block;
+                margin-bottom: 5px;
+                font-weight: bold;
+                color: #555;
+            }
+    
+            input[type="text"], input[type="checkbox"], button {
+                width: 100%;
+                padding: 10px;
+                margin-bottom: 15px;
+                border: 1px solid #ccc;
+                border-radius: 5px;
+                font-size: 14px;
+            }
+    
+            input[type="checkbox"] {
+                width: auto;
+                margin-right: 10px;
+            }
+    
+            button {
+                background-color: #4caf50;
+                color: white;
+                border: none;
+                cursor: pointer;
+                font-size: 16px;
+            }
+    
+            button:hover {
+                background-color: #45a049;
+            }
+    
+            .checkbox-container {
+                display: flex;
+                align-items: center;
+            }
+    
+            .note {
+                font-size: 12px;
+                color: #888;
+                margin-top: -10px;
+                margin-bottom: 15px;
+            }
+    
+            @media (max-width: 768px) {
+                form {
+                    padding: 15px;
+                }
+    
+                input[type="text"], button {
+                    font-size: 12px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <form
+            method="post"
+            action="http://localhost:5118/api/Payment/process-payment"
+            id="paymentForm"
+        >
+            <h2>Payfort Payment</h2>
+    
+            <input type="hidden" id="service_command" name="service_command" value="TOKENIZATION">
+            <input type="hidden" id="merchant_identifier" name="merchant_identifier" value="ZFKHMfeq">
+            <input type="hidden" id="access_code" name="access_code" value="Yn1xMAd5xs8DCHW6izdG">
+            <input type="hidden" id="merchant_reference" name="merchant_reference" value="">
+            <input type="hidden" id="return_url" name="return_url" value="">
+            <input type="hidden" id="signature" name="signature" value="">
+    
+            <label for="card_number">Card Number:</label>
+            <input type="text" id="card_number" name="card_number" placeholder="Enter your card number" required>
+    
+            <label for="expiry_date">Expiry Date (MMYY):</label>
+            <input type="text" id="expiry_date" name="expiry_date" placeholder="MMYY" required>
+    
+            <label for="card_security_code">Card Security Code (CVV):</label>
+            <input type="text" id="card_security_code" name="card_security_code" placeholder="CVV" required>
+    
+            <label for="amount">Amount:</label>
+            <input type="text" id="amount" name="amount" placeholder="Enter amount" required>
+    
+            <label for="currency">Currency:</label>
+            <input type="text" id="currency" name="currency" placeholder="Currency (e.g., USD)" required>
+    
+            <label for="language">Language:</label>
+            <input type="text" id="language" name="language" placeholder="Enter language (e.g., EN)" required>
+    
+            <div class="checkbox-container">
+                <input type="hidden" id="remember_me_hidden" name="remember_me" value="NO">
+                 <input type="checkbox" id="remember_me" name="remember_me" value="YES">
+
+                <label for="remember_me" style="margin: 0;">Remember Me</label>
+            </div>
+    
+            <div class="note">* All fields are required</div>
+    
+            <button type="button" id="submitButton">Submit</button>
+        </form>
+    
+        <script>
+            // Populate return_url dynamically with user_id from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const userId = urlParams.get('user_id');
+            if (userId) {
+                const returnUrlField = document.getElementById('return_url');
+                returnUrlField.value = `http://localhost:8290/payment/${userId}`;
+            }
+    
+            var merchantReference = generateMerchantReference();
+            document.getElementById("merchant_reference").value = merchantReference;
+    
+            const form = document.getElementById('paymentForm');
+            const submitButton = document.getElementById('submitButton');
+            const rememberMeCheckbox = document.getElementById('remember_me');
+const hiddenRememberMe = document.getElementById('remember_me_hidden');
+
+rememberMeCheckbox.addEventListener('change', () => {
+    if (rememberMeCheckbox.checked) {
+        hiddenRememberMe.disabled = true; // Disable the hidden field to avoid conflict
+    } else {
+        hiddenRememberMe.disabled = false;
+    }
+})
+    
+            submitButton.addEventListener('click', async () => {
+                const formData = new FormData(form);
+    
+                // const rememberMeCheckbox = document.getElementById('remember_me');
+                // if (!rememberMeCheckbox.checked) {
+                //     formData.set('remember_me', 'NO');
+                // }
+    
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                });
+    
+                const data = await response.json();
+    
+                if (response.ok && data.signature) {
+                    document.getElementById('signature').value = data.signature;
+                    form.action = 'https://sbcheckout.payfort.com/FortAPI/paymentPage';
+                    form.method = 'POST';
+                    form.submit();
+                } else {
+                    alert('Error generating signature: ' + (data.message || 'Unknown error'));
+                }
+            });
+    
+            function generateMerchantReference() {
+                const timestamp = Date.now().toString();
+                const randomString = Math.random().toString(36).substring(2, 15);
+                const uniqueReference = `XYZ-${timestamp}-${randomString}`;
+                return uniqueReference.substring(0, 40);
+            }
+        </script>
+    </body>
+    
+    </html>
+    
+
+
+
+
+
+
+
+
+  

@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Form</title>
+    <style>
+        label, input {
+            display: block;
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <h2>Payment Form</h2>
+    <form id="paymentForm">
+        <label for="access_code">Access Code:</label>
+        <input type="text" id="access_code" name="access_code" required>
+
+        <label for="merchant_reference">Merchant Reference:</label>
+        <input type="text" id="merchant_reference" name="merchant_reference" required>
+
+        <label for="return_url">Return URL:</label>
+        <input type="url" id="return_url" name="return_url" required>
+
+        <label for="signature">Signature:</label>
+        <input type="text" id="signature" name="signature" required>
+
+        <label for="card_number">Card Number:</label>
+        <input type="text" id="card_number" name="card_number" required>
+
+        <label for="expiry_date">Expiry Date (MMYY):</label>
+        <input type="text" id="expiry_date" name="expiry_date" required>
+
+        <label for="card_security_code">Card Security Code (CVV):</label>
+        <input type="text" id="card_security_code" name="card_security_code" required>
+
+        <label for="amount">Amount:</label>
+        <input type="number" id="amount" name="amount" required>
+
+        <label for="currency">Currency:</label>
+        <input type="text" id="currency" name="currency" value="USD" required>
+<label for="language">language:</label>
+        <input type="text" id="language" name="language" value="en" required>
+        <label for="remember_me">remember_me:</label>
+        <input type="text" id="remember_me" name="remember_me" value="yes" required>
+        <button type="submit">Submit Payment</button>
+    </form>
+
+    <div id="responseMessage"></div>
+
+    <script>
+        // JavaScript to handle form submission and API call
+        document.getElementById('paymentForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent the default form submission
+
+            // Collect form data
+            const formData = new FormData(this);
+            const paymentData = {};
+            formData.forEach((value, key) => {
+                paymentData[key] = value;
+            });
+
+            // API URL (Amazon Payment Services)
+            const apiUrl = 'https://cors-anywhere.herokuapp.com/https://sbcheckout.payfort.com/FortAPI/paymentPage';
+  // Change this to the actual endpoint if necessary
+
+            // Make the API call
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+            'Origin': window.location.origin,  // Include the origin of the page making the request
+            'X-Requested-With': 'XMLHttpRequest', // To handle Ajax requests
+            'Accept': 'application/json',  
+                },
+                body: JSON.stringify(paymentData), // Sending form data as JSON
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+                document.getElementById('responseMessage').innerText = 'Payment Success: ' + data.response_message;
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                document.getElementById('responseMessage').innerText = 'Payment failed: ' + error.message;
+            });
+        });
+    </script>
+</body>
+</html>
